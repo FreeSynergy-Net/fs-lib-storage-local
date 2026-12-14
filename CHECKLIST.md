@@ -10,3 +10,4 @@
 - [ ] Copy a link as a link when the contract says how to name its target.
 - [ ] Windows CI job (the code uses no unix-only paths; only a symlink test is unix-only).
 - [ ] Release metadata (metainfo) and the dev patch (git rev of fs-kernel-interfaces next/0.7.0) out before the tag.
+- [ ] Outside changes not seen yet: edited files (note `Updated`, deduped against own writes by size, mtime or hash), an outside rename (today remove + create, new id), children of an outside-deleted folder (note them too), event storms (debounce, e.g. notify-debouncer-full).
