@@ -104,6 +104,10 @@ impl Drop for Locked<'_> {
         };
         let calls = std::mem::take(&mut guard.pending);
         drop(guard);
+        // A listener that panics while this thread already unwinds would abort the process: the calls are only hints.
+        if std::thread::panicking() {
+            return;
+        }
         for (listener, change) in calls {
             listener(change);
         }

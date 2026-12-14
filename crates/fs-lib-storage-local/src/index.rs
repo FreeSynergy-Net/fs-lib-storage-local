@@ -60,6 +60,12 @@ impl Index {
         self.entries.get_mut(id.as_str())
     }
 
+    /// The id of the entry at `path`, if it has one.
+    #[must_use]
+    pub fn id_of(&self, path: &RelPath) -> Option<EntryId> {
+        self.by_path.get(path).map(|id| EntryId(id.clone()))
+    }
+
     /// The id of the entry at `path`, made when it has none yet (a file that was put in from outside).
     pub fn id_for(&mut self, path: &RelPath) -> EntryId {
         if let Some(id) = self.by_path.get(path) {
