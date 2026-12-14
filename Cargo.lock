@@ -232,10 +232,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
-name = "fs-fixture-kit"
+name = "fs-kernel-fixture-kit"
 version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=e80b8b1ce446cea4ccc481cb44329e99185fec6e#e80b8b1ce446cea4ccc481cb44329e99185fec6e"
 dependencies = [
  "async-trait",
+]
+
+[[package]]
+name = "fs-kernel-storage"
+version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=e80b8b1ce446cea4ccc481cb44329e99185fec6e#e80b8b1ce446cea4ccc481cb44329e99185fec6e"
+dependencies = [
+ "async-trait",
+ "fs-kernel-fixture-kit",
+ "fs-types",
+ "sha2",
 ]
 
 [[package]]
@@ -271,7 +283,7 @@ dependencies = [
  "async-trait",
  "cap-std",
  "dirs",
- "fs-storage",
+ "fs-kernel-storage",
  "fs-types",
  "mime_guess",
  "serde",
@@ -290,16 +302,6 @@ dependencies = [
  "io-lifetimes",
  "rustix",
  "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "fs-storage"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "fs-fixture-kit",
- "fs-types",
- "sha2",
 ]
 
 [[package]]
