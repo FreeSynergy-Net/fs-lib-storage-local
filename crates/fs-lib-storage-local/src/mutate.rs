@@ -4,7 +4,9 @@
 
 use crate::error::{backend, from_io};
 use crate::store::LocalFolder;
-use fs_storage::{ChangeKind, Ctl, Entry, EntryId, EntryName, Error, Kind, OnConflict, Result};
+use fs_kernel_storage::{
+    ChangeKind, Ctl, Entry, EntryId, EntryName, Error, Kind, OnConflict, Result,
+};
 
 impl LocalFolder {
     pub(crate) fn do_create(

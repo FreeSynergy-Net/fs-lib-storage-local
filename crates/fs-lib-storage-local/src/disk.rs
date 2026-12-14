@@ -6,7 +6,7 @@
 use crate::relpath::RelPath;
 use cap_std::ambient_authority;
 use cap_std::fs::{Dir, File, Metadata, OpenOptions};
-use fs_storage::{Ctl, Kind, Usage};
+use fs_kernel_storage::{Ctl, Kind, Usage};
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::time::UNIX_EPOCH;

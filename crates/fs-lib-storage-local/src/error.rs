@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (error translation) – the one place that decides what an `io::Error` means to a caller.
 
-use fs_storage::{EntryId, Error};
+use fs_kernel_storage::{EntryId, Error};
 use std::io::{self, ErrorKind};
 
 /// What the confinement says when a path would leave the root.

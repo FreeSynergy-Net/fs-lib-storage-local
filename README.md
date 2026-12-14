@@ -1,9 +1,9 @@
 # fs-lib-storage-local
 
-The local-folder provider of the FreeSynergy storage contract (`StorageProvider` of `fs-storage`): the real files of
+The local-folder provider of the FreeSynergy storage contract (`StorageProvider` of `fs-kernel-storage`): the real files of
 one folder, under their real names. The files module sits on it.
 
-Status: working version, only lightly tested, may change. Not released; it depends on `fs-storage` by path until that
+Status: working version, only lightly tested, may change. Not released; it depends on `fs-kernel-storage` by path until that
 crate is renamed and published.
 
 What it does: roots (My files, Trash), paged and sorted list, stat, range reads, write, create folder, rename, move,

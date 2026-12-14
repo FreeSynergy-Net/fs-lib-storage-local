@@ -3,7 +3,7 @@
 //! Pattern: Strategy (the order comes from the request) – the cursor is the offset of the next entry, so a page needs
 //! no state on our side.
 
-use fs_storage::{Entry, Error, Kind, PageReq, Result, Sort};
+use fs_kernel_storage::{Entry, Error, Kind, PageReq, Result, Sort};
 use fs_types::{Page, PageCursor, Problem};
 use std::cmp::Reverse;
 

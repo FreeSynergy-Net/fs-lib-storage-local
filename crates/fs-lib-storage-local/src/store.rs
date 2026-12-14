@@ -11,7 +11,7 @@ use crate::error;
 use crate::index::Index;
 use crate::names::numbered;
 use crate::relpath::RelPath;
-use fs_storage::{Error, OnConflict, Result};
+use fs_kernel_storage::{Error, OnConflict, Result};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -57,7 +57,7 @@ impl LocalFolder {
         {
             return Err(Error::InvalidName {
                 name: cfg.hidden_dir.clone(),
-                reason: fs_storage::NameProblem::Separator,
+                reason: fs_kernel_storage::NameProblem::Separator,
             });
         }
         let disk = Disk::open(&cfg.root).map_err(|e| error::backend(&e))?;

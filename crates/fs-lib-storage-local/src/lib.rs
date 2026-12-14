@@ -1,6 +1,6 @@
 //! `fs-lib-storage-local`: the local-folder provider of the storage contract.
 //!
-//! Pattern: Adapter – the real files of one folder, under their real names, behind `StorageProvider` of `fs-storage`.
+//! Pattern: Adapter – the real files of one folder, under their real names, behind `StorageProvider` of `fs-kernel-storage`.
 //!
 //! Open a [`LocalFolder`] with a [`LocalConfig`] and hand it to whatever speaks the contract (the files module).
 //! Every disk access goes through `cap-std`, so nothing can leave the root. The id index, the trash and staged writes

@@ -11,7 +11,7 @@ use crate::paging::{check_size, page_of};
 use crate::place::Place;
 use crate::relpath::RelPath;
 use crate::store::{LocalFolder, MINE_ID, TRASH_ID};
-use fs_storage::{
+use fs_kernel_storage::{
     Blob, Ctl, Entry, EntryId, Error, GeneratorName, Kind, PageReq, Result, Root, Sort,
 };
 use fs_types::Page;

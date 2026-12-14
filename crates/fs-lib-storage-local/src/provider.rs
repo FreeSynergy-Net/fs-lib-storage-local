@@ -5,7 +5,7 @@
 
 use crate::store::LocalFolder;
 use async_trait::async_trait;
-use fs_storage::{
+use fs_kernel_storage::{
     Blob, ByteSource, ChangeSet, Ctl, Delete, Entry, EntryId, EntryName, GeneratorName, Kind,
     OnConflict, PageReq, Result, Root, StorageCaps, StorageProvider, Token, WriteOpts,
 };

@@ -9,7 +9,3 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-lib-storage-local"
-
-# fs-storage is `publish = false` until it is renamed: develop against the local head of the contract (CLAUDE.md 4b).
-[patch.freesynergy]
-fs-storage = { path = "../ki-next/crates/fs-storage" }

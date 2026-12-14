@@ -4,7 +4,7 @@
 
 use async_trait::async_trait;
 use cap_std::fs::File;
-use fs_storage::{Blob, Entry, Error, MAX_READ, Result};
+use fs_kernel_storage::{Blob, Entry, Error, MAX_READ, Result};
 use std::io::{Read, Seek, SeekFrom};
 use std::sync::{Mutex, PoisonError};
 

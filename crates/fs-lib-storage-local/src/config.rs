@@ -25,7 +25,7 @@ pub struct LocalConfig {
 }
 
 /// Default of [`LocalConfig::hidden_dir`]: the name the contract reserves for the file program's own folder.
-pub const DEFAULT_HIDDEN_DIR: &str = fs_storage::ids::RESERVED_NAME;
+pub const DEFAULT_HIDDEN_DIR: &str = fs_kernel_storage::ids::RESERVED_NAME;
 /// Default of [`LocalConfig::mine_name`].
 pub const DEFAULT_MINE_NAME: &str = "My files";
 /// Default of [`LocalConfig::trash_name`].

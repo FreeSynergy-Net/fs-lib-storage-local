@@ -7,7 +7,9 @@ use crate::checksum::file_ref;
 use crate::error::{backend, from_io};
 use crate::relpath::RelPath;
 use crate::store::LocalFolder;
-use fs_storage::{ByteSource, ChangeKind, Ctl, Entry, EntryId, EntryName, Result, WriteOpts};
+use fs_kernel_storage::{
+    ByteSource, ChangeKind, Ctl, Entry, EntryId, EntryName, Result, WriteOpts,
+};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::sync::atomic::Ordering;

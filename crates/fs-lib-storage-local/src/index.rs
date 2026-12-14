@@ -7,7 +7,7 @@
 
 use crate::record::Record;
 use crate::relpath::RelPath;
-use fs_storage::EntryId;
+use fs_kernel_storage::EntryId;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 

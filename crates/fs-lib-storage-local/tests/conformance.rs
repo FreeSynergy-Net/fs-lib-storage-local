@@ -1,14 +1,14 @@
-//! The conformance kit of `fs-storage`, run against a local folder.
+//! The conformance kit of `fs-kernel-storage`, run against a local folder.
 //!
 //! Pattern: Template method (the kit's `run`) with a table of named skips: a rule either passes or is listed in
 //! `SKIPS` with the reason; a failing rule that is not listed fails this test.
 
-use fs_lib_storage_local::{LocalConfig, LocalFolder};
-use fs_storage::conformance::{Fixture, run};
-use fs_storage::{
+use fs_kernel_storage::conformance::{Fixture, run};
+use fs_kernel_storage::{
     Ctl, Delete, EntryId, EntryName, Kind, MemSource, OnConflict, StorageProvider, WriteOpts,
     sample,
 };
+use fs_lib_storage_local::{LocalConfig, LocalFolder};
 use fs_types::PersonRef;
 
 /// Rules a single-person local folder cannot meet, each with the reason. Matching is by rule-name prefix.

@@ -5,7 +5,7 @@
 use crate::record::Record;
 use crate::relpath::RelPath;
 use crate::store::{LocalFolder, MINE_ID, State, TRASH_ID};
-use fs_storage::{EntryId, Error, Kind, Result};
+use fs_kernel_storage::{EntryId, Error, Kind, Result};
 
 /// The thing an id names.
 #[derive(Debug)]

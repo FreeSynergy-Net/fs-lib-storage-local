@@ -6,7 +6,7 @@
 use crate::error::from_io;
 use crate::record::TrashInfo;
 use crate::store::LocalFolder;
-use fs_storage::{ChangeKind, Delete, Entry, EntryId, Error, Kind, OnConflict, Result};
+use fs_kernel_storage::{ChangeKind, Delete, Entry, EntryId, Error, Kind, OnConflict, Result};
 
 impl LocalFolder {
     pub(crate) fn do_delete(&self, id: &EntryId, how: Delete) -> Result<()> {

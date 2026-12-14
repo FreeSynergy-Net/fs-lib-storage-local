@@ -2,7 +2,7 @@
 //!
 //! Pattern: Event log (append only) – `changes(since)` answers the part of the log after a token.
 
-use fs_storage::{Change, ChangeKind, ChangeSet, EntryId, Error, Result, Token};
+use fs_kernel_storage::{Change, ChangeKind, ChangeSet, EntryId, Error, Result, Token};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Changes since this provider was opened. A token carries the start time, so a token of an earlier run is `Changed`
