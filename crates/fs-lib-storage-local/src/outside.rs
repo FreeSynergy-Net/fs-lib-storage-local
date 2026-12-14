@@ -7,7 +7,7 @@ use crate::relpath::RelPath;
 use crate::store::LocalFolder;
 use fs_kernel_storage::{ChangeKind, Error, Result};
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Weak};
 
 /// The running watch of the folder on disk; dropping it ends it.
@@ -45,7 +45,7 @@ impl LocalFolder {
     }
 
     /// One path that something changed: what the disk now says against what the index knows.
-    fn outside_path(&self, root: &Path, path: &PathBuf) {
+    fn outside_path(&self, root: &Path, path: &Path) {
         let Some(rel) = relative(root, path) else {
             return;
         };
