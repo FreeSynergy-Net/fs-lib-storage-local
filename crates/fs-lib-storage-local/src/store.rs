@@ -31,6 +31,7 @@ pub struct State {
     pub(crate) index: Index,
     pub(crate) log: ChangeLog,
     pub(crate) sums: Checksums,
+    pub(crate) watchers: Vec<crate::watch::Watcher>,
 }
 
 /// The local-folder provider. One instance serves one root for one person.
