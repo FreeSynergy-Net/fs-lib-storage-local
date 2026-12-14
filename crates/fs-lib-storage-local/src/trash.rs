@@ -30,7 +30,7 @@ impl LocalFolder {
                         r.trash = Some(info);
                     }
                 })?;
-                st.log.note(id, ChangeKind::Trashed);
+                st.note(id, ChangeKind::Trashed);
             }
             Delete::Purge => {
                 self.disk
@@ -38,7 +38,7 @@ impl LocalFolder {
                     .map_err(|e| from_io(&e, id))?;
                 st.index.forget_tree(&rec.path);
                 let _ = self.persist(&st);
-                st.log.note(id, ChangeKind::Purged);
+                st.note(id, ChangeKind::Purged);
             }
         }
         Ok(())
@@ -74,7 +74,7 @@ impl LocalFolder {
                 r.trash = None;
             }
         })?;
-        st.log.note(id, ChangeKind::Restored);
+        st.note(id, ChangeKind::Restored);
         self.entry_at(&mut st, &target)
     }
 }

@@ -1,13 +1,14 @@
 //! The trait impl: every method hands over to the operation of its own file.
 //!
 //! Pattern: Facade – `StorageProvider` of the contract in front of the operations of this crate. What the local
-//! folder cannot do (push `watch`) keeps the trait's honest `Unsupported` default.
+//! folder cannot do keeps the trait's honest `Unsupported` default.
 
 use crate::store::LocalFolder;
 use async_trait::async_trait;
 use fs_kernel_storage::{
     Blob, ByteSource, ChangeSet, Ctl, Delete, Entry, EntryId, EntryName, GeneratorName, Kind,
-    OnConflict, PageReq, Result, Root, StorageCaps, StorageProvider, Token, WriteOpts,
+    Listener, OnConflict, PageReq, Result, Root, StorageCaps, StorageProvider, Subscription, Token,
+    WriteOpts,
 };
 use fs_types::Page;
 
@@ -23,7 +24,7 @@ impl StorageProvider for LocalFolder {
             trash: true,
             restore: true,
             range: true,
-            watch: false,
+            watch: true,
             delta_since: true,
             scope: true,
         }
@@ -82,6 +83,9 @@ impl StorageProvider for LocalFolder {
     }
     async fn scope(&self, generator: &GeneratorName, page: PageReq) -> Result<Page<Entry>> {
         self.do_scope(generator, &page)
+    }
+    async fn watch(&self, at: &EntryId, l: Listener) -> Result<Subscription> {
+        self.do_watch(at, l)
     }
     async fn changes(&self, since: Option<&Token>) -> Result<ChangeSet> {
         self.lock().log.since(since)

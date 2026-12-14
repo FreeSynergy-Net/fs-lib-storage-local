@@ -100,7 +100,7 @@ impl LocalFolder {
                     .map_or("application/octet-stream", |m| &m.0),
             )
         });
-        st.log.note(&id, ChangeKind::Created);
+        st.note(&id, ChangeKind::Created);
         let _ = self.persist(&st);
         Ok(entry)
     }

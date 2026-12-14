@@ -27,7 +27,7 @@ impl LocalFolder {
         let path = dir.join(&name);
         self.disk.mkdir_all(&path).map_err(|e| backend(&e))?;
         let entry = self.entry_at(&mut st, &path)?;
-        st.log.note(&entry.id, ChangeKind::Created);
+        st.note(&entry.id, ChangeKind::Created);
         let _ = self.persist(&st);
         Ok(entry)
     }
@@ -47,7 +47,7 @@ impl LocalFolder {
         let name = self.free_name(&parent, name.as_str(), on)?;
         let to = parent.join(&name);
         self.relocate(&mut st, &rec.path, &to, |_| {})?;
-        st.log.note(id, ChangeKind::Updated);
+        st.note(id, ChangeKind::Updated);
         self.entry_at(&mut st, &to)
     }
 
@@ -64,7 +64,7 @@ impl LocalFolder {
         let name = self.free_name(&dest, rec.path.name(), on)?;
         let target = dest.join(&name);
         self.relocate(&mut st, &rec.path, &target, |_| {})?;
-        st.log.note(id, ChangeKind::Moved);
+        st.note(id, ChangeKind::Moved);
         self.entry_at(&mut st, &target)
     }
 
@@ -95,7 +95,7 @@ impl LocalFolder {
             return Err(from_io(&e, id));
         }
         let entry = self.entry_at(&mut st, &target)?;
-        st.log.note(&entry.id, ChangeKind::Created);
+        st.note(&entry.id, ChangeKind::Created);
         let _ = self.persist(&st);
         Ok(entry)
     }

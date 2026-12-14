@@ -24,6 +24,7 @@ mod relpath;
 mod store;
 mod trash;
 mod view;
+mod watch;
 mod write;
 
 pub use config::{
