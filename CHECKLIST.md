@@ -1,7 +1,7 @@
 # Checklist of fs-lib-storage-local
 
 - [ ] Run the conformance kit with a group root and several persons once the contract can model a single-person folder (today 197 of 211 rules are named skips).
-- [ ] `watch` with the `notify` crate (8.2.2) for changes made OUTSIDE the provider and put into the change log (push of changes made through the provider is done, 15.12.2026).
+- [x] `watch` with the `notify` crate (8.2.2) for changes made OUTSIDE the provider (created, gone) 15.12.2026; a changed file's content is not told yet (own writes also fire events; needs a checksum compare) and the watch needs a caller: the files module must start `watch_outside` (card there).
 - [ ] Do the disk work off the async executor (`spawn_blocking`) for big copies and hashes.
 - [ ] Persist the change log or give it a bound (it grows while the provider runs).
 - [ ] Detect renames done outside (id by file identity) so ids survive them.

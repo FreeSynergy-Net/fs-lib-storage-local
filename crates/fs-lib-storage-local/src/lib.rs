@@ -15,6 +15,7 @@ mod error;
 mod index;
 mod mutate;
 mod names;
+mod outside;
 mod paging;
 mod place;
 mod provider;
@@ -31,4 +32,5 @@ pub use config::{
     DEFAULT_CHECKSUM_LIMIT, DEFAULT_HIDDEN_DIR, DEFAULT_MINE_NAME, DEFAULT_ROOT_BELOW_HOME,
     DEFAULT_TRASH_NAME, LocalConfig,
 };
+pub use outside::OutsideWatch;
 pub use store::{LocalFolder, MINE_ID, TRASH_ID};
