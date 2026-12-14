@@ -73,3 +73,70 @@ async fn a_listener_is_told_below_its_folder_only_and_not_after_it_ended() {
         "nothing after the subscription ended"
     );
 }
+
+#[tokio::test]
+async fn a_listener_may_call_the_provider_and_a_slow_one_blocks_no_write() {
+    let dir = tempfile::tempdir().expect("dir");
+    let p = Arc::new(LocalFolder::open(LocalConfig::new(dir.path(), sample().anna)).expect("open"));
+    let root = p.roots().await.expect("roots")[0].id.clone();
+    let reads = Arc::new(Mutex::new(0_usize));
+    let (inner, count) = (Arc::clone(&p), Arc::clone(&reads));
+    // The callback asks the same provider (needs the lock) and is slow: it must neither deadlock nor hold the lock.
+    let listener: Listener = Arc::new(move |_| {
+        let provider = Arc::clone(&inner);
+        let count = Arc::clone(&count);
+        std::thread::spawn(move || {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .expect("rt");
+            rt.block_on(async {
+                provider
+                    .changes(None)
+                    .await
+                    .expect("changes inside the callback")
+            });
+            *count.lock().expect("lock") += 1;
+        })
+        .join()
+        .expect("thread");
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    });
+    let _sub = p.watch(&root, listener).await.expect("watch");
+    let started = std::time::Instant::now();
+    put(&p, &root, "one.txt").await;
+    assert_eq!(
+        *reads.lock().expect("lock"),
+        1,
+        "the listener ran and could ask the provider"
+    );
+    assert!(started.elapsed() >= std::time::Duration::from_millis(200));
+}
+
+#[tokio::test]
+async fn a_watch_follows_its_folder_when_it_moves() {
+    let dir = tempfile::tempdir().expect("dir");
+    let p = LocalFolder::open(LocalConfig::new(dir.path(), sample().anna)).expect("open");
+    let root = p.roots().await.expect("roots")[0].id.clone();
+    let a = p
+        .create(&root, &name("a"), Kind::Folder, OnConflict::Fail)
+        .await
+        .expect("a")
+        .id;
+    let b = p
+        .create(&root, &name("b"), Kind::Folder, OnConflict::Fail)
+        .await
+        .expect("b")
+        .id;
+    let (listener, seen) = collector();
+    let _sub = p.watch(&a, listener).await.expect("watch");
+    p.move_to(&a, &b, OnConflict::Fail)
+        .await
+        .expect("move a into b");
+    let before = seen.lock().expect("lock").len();
+    put(&p, &a, "in-a-now-in-b.txt").await;
+    assert_eq!(
+        seen.lock().expect("lock").len(),
+        before + 1,
+        "still told after the move"
+    );
+}

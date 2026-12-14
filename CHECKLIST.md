@@ -2,7 +2,6 @@
 
 - [ ] Run the conformance kit with a group root and several persons once the contract can model a single-person folder (today 197 of 211 rules are named skips).
 - [ ] `watch` with the `notify` crate (8.2.2) for changes made OUTSIDE the provider and put into the change log (push of changes made through the provider is done, 15.12.2026).
-- [ ] A listener is called while the provider holds its lock: it must only hand the change on, never call the provider; queue the calls and send them after the lock (then say so in the contract).
 - [ ] Do the disk work off the async executor (`spawn_blocking`) for big copies and hashes.
 - [ ] Persist the change log or give it a bound (it grows while the provider runs).
 - [ ] Detect renames done outside (id by file identity) so ids survive them.
