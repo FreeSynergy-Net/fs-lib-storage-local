@@ -55,15 +55,15 @@ impl LocalFolder {
         let Some(info) = rec.trash.clone() else {
             return Err(Error::NotFound(id.clone()));
         };
-        let dir = match to {
-            Some(t) => self.live_folder(&st, t)?,
-            None => {
-                let old = info.from.parent();
-                if self.disk.meta(&old).is_ok_and(|m| m.kind == Kind::Folder) {
-                    old
-                } else {
-                    crate::relpath::RelPath::root()
-                }
+        let dir = if let Some(t) = to {
+            self.live_folder(&st, t)?
+        } else {
+            // Back to the old place; when that folder is gone, to "My files".
+            let old = info.from.parent();
+            if self.disk.meta(&old).is_ok_and(|m| m.kind == Kind::Folder) {
+                old
+            } else {
+                crate::relpath::RelPath::root()
             }
         };
         let name = self.free_name(&dir, &info.name, on)?;

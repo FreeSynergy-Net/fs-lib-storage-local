@@ -39,16 +39,21 @@ const SKIPS: &[(&str, &str)] = &[
     ),
     ("changes.", "sweeps over other persons' and group entries"),
     (
-        "T",
-        "rights matrix rows: they need the sample's persons, groups and links",
+        "scope.generator",
+        "the sample's third capture lies in the group folder",
+    ),
+    ("operator.log", "needs an operator and group content"),
+    (
+        "matrix:",
+        "the rights matrix is built on the sample's group root, persons and links",
     ),
 ];
 
 fn names(root: &std::path::Path, who: &PersonRef) -> LocalFolder {
     let mut cfg = LocalConfig::new(root, who.clone());
     // The kit finds its sample by these display names.
-    cfg.mine_name = "Meine Dateien".to_owned();
-    cfg.trash_name = "Papierkorb".to_owned();
+    "Meine Dateien".clone_into(&mut cfg.mine_name);
+    "Papierkorb".clone_into(&mut cfg.trash_name);
     LocalFolder::open(cfg).expect("open")
 }
 
@@ -131,7 +136,7 @@ async fn the_kit_passes_or_is_skipped_by_name() {
     .await;
     let unexplained: Vec<_> = report
         .failures()
-        .into_iter()
+        .iter()
         .filter(|r| !SKIPS.iter().any(|(prefix, _)| r.starts_with(prefix)))
         .collect();
     println!(

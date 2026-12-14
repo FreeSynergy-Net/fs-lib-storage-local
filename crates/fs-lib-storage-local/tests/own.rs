@@ -88,7 +88,7 @@ async fn trash_and_restore_round_trip() {
     let m = mine(&p).await;
     let f = put(&p, &m, "a.txt", OnConflict::Fail, b"x").await.unwrap();
     p.delete(&f.id, Delete::Trash).await.unwrap();
-    assert!(names_in(&p, &m).await.is_empty());
+    assert_eq!(names_in(&p, &m).await, Vec::<String>::new());
     assert!(!dir.path().join("a.txt").exists());
     let trash = p.roots().await.unwrap()[1].id.clone();
     assert_eq!(names_in(&p, &trash).await, ["a.txt"]);

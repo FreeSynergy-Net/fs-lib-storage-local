@@ -7,7 +7,7 @@
 
 use crate::blob::FileBlob;
 use crate::error::from_io;
-use crate::paging::page_of;
+use crate::paging::{check_size, page_of};
 use crate::place::Place;
 use crate::relpath::RelPath;
 use crate::store::{LocalFolder, MINE_ID, TRASH_ID};
@@ -22,15 +22,16 @@ impl LocalFolder {
     }
 
     pub(crate) fn do_list(&self, at: &EntryId, req: &PageReq) -> Result<Page<Entry>> {
+        check_size(req)?;
         let mut st = self.lock();
         let dir = match self.place(&st, at)? {
             Place::Trash => {
                 let mut items = Vec::new();
                 for id in st.index.trashed() {
-                    if let Some(rec) = st.index.get(&id).cloned() {
-                        if let Ok(meta) = self.disk.meta(&rec.path) {
-                            items.push(self.build(&mut st, &id, meta));
-                        }
+                    if let Some(rec) = st.index.get(&id).cloned()
+                        && let Ok(meta) = self.disk.meta(&rec.path)
+                    {
+                        items.push(self.build(&mut st, &id, meta));
                     }
                 }
                 return Ok(page_of(items, req));
@@ -80,7 +81,8 @@ impl LocalFolder {
         Ok(Box::new(FileBlob::new(entry, file)))
     }
 
-    pub(crate) fn do_scope(&self, g: &GeneratorName, req: &PageReq) -> Page<Entry> {
+    pub(crate) fn do_scope(&self, g: &GeneratorName, req: &PageReq) -> Result<Page<Entry>> {
+        check_size(req)?;
         let mut st = self.lock();
         let mut items = Vec::new();
         for (id, path) in st.index.of_generator(&g.to_string()) {
@@ -96,6 +98,6 @@ impl LocalFolder {
             sort: Sort::Modified,
             ..req.clone()
         };
-        page_of(items, &by_date)
+        Ok(page_of(items, &by_date))
     }
 }

@@ -8,7 +8,7 @@ pub fn numbered(name: &str, taken: impl Fn(&str) -> bool) -> String {
         Some(i) if i > 0 => name.split_at(i),
         _ => (name, ""),
     };
-    (2_u32..)
+    (2_u32..=u32::MAX)
         .map(|n| format!("{stem} ({n}){ext}"))
         .find(|candidate| !taken(candidate))
         .unwrap_or_else(|| name.to_owned())

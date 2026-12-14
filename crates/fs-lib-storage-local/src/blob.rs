@@ -35,6 +35,10 @@ impl Blob for FileBlob {
     async fn read(&self, offset: u64, length: u64) -> Result<Vec<u8>> {
         let mut file = self.file.lock().unwrap_or_else(PoisonError::into_inner);
         let backend = |e: std::io::Error| Error::BackendFailed(e.to_string());
+        // Behind the end (or at it) the answer is empty; a seek to a huge offset would fail instead.
+        if offset >= file.metadata().map_err(backend)?.len() {
+            return Ok(Vec::new());
+        }
         file.seek(SeekFrom::Start(offset)).map_err(backend)?;
         let mut out = Vec::new();
         file.by_ref()

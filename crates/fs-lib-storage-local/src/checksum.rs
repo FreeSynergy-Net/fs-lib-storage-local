@@ -28,7 +28,7 @@ pub fn file_ref(sha: [u8; 32], media: &str) -> Option<FileRef> {
 /// What reading says.
 pub fn digest(r: &mut impl Read) -> std::io::Result<[u8; 32]> {
     let mut h = Sha256::new();
-    let mut buf = [0_u8; 64 * 1024];
+    let mut buf = vec![0_u8; 64 * 1024].into_boxed_slice();
     loop {
         let n = r.read(&mut buf)?;
         if n == 0 {

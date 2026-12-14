@@ -81,7 +81,7 @@ impl StorageProvider for LocalFolder {
         self.do_restore(id, to, on)
     }
     async fn scope(&self, generator: &GeneratorName, page: PageReq) -> Result<Page<Entry>> {
-        Ok(self.do_scope(generator, &page))
+        self.do_scope(generator, &page)
     }
     async fn changes(&self, since: Option<&Token>) -> Result<ChangeSet> {
         self.lock().log.since(since)
