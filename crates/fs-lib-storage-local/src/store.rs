@@ -13,7 +13,7 @@ use crate::names::numbered;
 use crate::relpath::RelPath;
 use fs_kernel_storage::{Error, OnConflict, Result};
 use std::sync::atomic::AtomicU64;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
 /// Id of the "My files" root.
 pub const MINE_ID: &str = "root:mine";
@@ -26,12 +26,22 @@ const TRASH_DIR: &str = "trash";
 const STAGE_DIR: &str = "stage";
 
 /// What changes under the lock.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct State {
     pub(crate) index: Index,
     pub(crate) log: ChangeLog,
     pub(crate) sums: Checksums,
     pub(crate) watchers: Vec<crate::watch::Watcher>,
+    /// Listener calls waiting for the lock to be released.
+    pub(crate) pending: Vec<(fs_kernel_storage::Listener, fs_kernel_storage::Change)>,
+}
+
+impl std::fmt::Debug for State {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("State")
+            .field("index", &self.index)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The local-folder provider. One instance serves one root for one person.
@@ -87,8 +97,8 @@ impl LocalFolder {
         })
     }
 
-    pub(crate) fn lock(&self) -> MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    pub(crate) fn lock(&self) -> crate::watch::Locked<'_> {
+        crate::watch::Locked::new(self.state.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
     /// Save the index.
