@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/fs-lib-storage-local"]
+
+[workspace.package]
+version = "0.1.0"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.89"
+repository = "https://github.com/FreeSynergy-Net/fs-lib-storage-local"
+
+# DEV PATCH (remove before tag; CLAUDE.md 4b): the contract is not released yet, so it comes from the head of next/0.7.0 by git rev.
+[patch.freesynergy]
+fs-kernel-storage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
