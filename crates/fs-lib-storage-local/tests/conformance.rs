@@ -26,6 +26,10 @@ const SKIPS: &[(&str, &str)] = &[
         "no group roots: groups are the module's business, not the folder's",
     ),
     (
+        "stat.by-ref.own-first",
+        "needs a group root next to the person's own: groups are the module's business, not the folder's",
+    ),
+    (
         "owner.kinds",
         "no group owners: every entry belongs to the one configured person",
     ),
