@@ -1,0 +1,12 @@
+# Calls the reusable check gate (fmt, clippy pedantic, tests, coding rules) on every push.
+name: check
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@e531a4a1dd9f326770daa608e24b5f6a33c22b3e # provisional: same pin as fs-lib-document, raised when the pin chain of the tool is green (card)
