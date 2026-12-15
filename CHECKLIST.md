@@ -8,5 +8,5 @@
 - [ ] Media type by file content (`infer`) as a second guess after the extension.
 - [ ] Store the caller's `media_type` of a write.
 - [ ] Copy a link as a link when the contract says how to name its target.
-- [ ] Windows CI job (the code uses no unix-only paths; only a symlink test is unix-only).
-- [ ] Release metadata (metainfo) and the dev patch (git rev of fs-kernel-interfaces next/0.7.0) out before the tag.
+- [x] Windows CI job (done 15.12.: the `windows` caller runs next to `check`; the code uses no unix-only paths; only a symlink test is unix-only).
+- [ ] The dev patch (git rev of fs-kernel-interfaces next/0.7.0) out before the tag.
