@@ -1,5 +1,5 @@
-# Copy to <repo>/.github/workflows/windows.yml - fmt, clippy (pedantic) and tests on windows-2022 on every push, on every branch.
-# Pin to a fs-release TAG that contains _windows-check.yml (pinned to v0.0.17; never @main); `scripts/pin-refs.sh --dir <repo> <tag>` raises it. No secrets, so no `secrets: inherit`.
+# The gate on the Windows runner of fs-release (windows-2022), as a caller of _windows-check.yml.
+# Pin to a fs-release commit SHA (full 40 characters) that contains _windows-check.yml (never @main, never a moving tag); `scripts/pin-refs.sh --dir <repo> <sha>` raises it. No secrets, so no `secrets: inherit`.
 name: windows
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   windows:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_windows-check.yml@e531a4a1dd9f326770daa608e24b5f6a33c22b3e # provisional: same pin as fs-lib-document, raised when the pin chain of the tool is green (card)
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_windows-check.yml@e701f1c18eb55c68d5448cda6a2c41e3fbd703da
     with:
       cache: ${{ github.event_name != 'workflow_dispatch' || inputs.cache }} # push: cache on; by hand: the input above
     #   (more, optional)
