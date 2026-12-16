@@ -5,7 +5,7 @@
 //! Ids are opaque and survive rename and move, so they cannot be the path. The index lives in the hidden folder as a
 //! TOML file. A file put in from outside gets its id the first time it is seen.
 
-use crate::record::Record;
+use crate::record::{Record, TrashInfo};
 use crate::relpath::RelPath;
 use fs_kernel_storage::EntryId;
 use serde::{Deserialize, Serialize};
@@ -24,13 +24,47 @@ pub struct Index {
 }
 
 impl Index {
-    /// Read the index from its TOML text; a text that does not parse gives an empty index (ids are made anew, files
-    /// are never lost because the index never holds file content).
-    #[must_use]
-    pub fn parse(text: &str) -> Self {
-        let mut index: Self = toml::from_str(text).unwrap_or_default();
+    /// Read the index from its TOML text. A text that does not parse is an error, never an empty index: ids would
+    /// start again and the trash, which is stored by id, would lose what it holds.
+    ///
+    /// # Errors
+    /// The message of the parser.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let mut index: Self = toml::from_str(text).map_err(|e| e.to_string())?;
         index.reindex();
-        index
+        Ok(index)
+    }
+
+    /// Take in what lies in the trash and the index does not know (a lost or older index): new ids start above every
+    /// id found there, and each such file is a trashed entry again. Its old name is unknown: it is called
+    /// `recovered-<id>` and restores to the root folder. `true` when the index changed.
+    pub fn adopt_trash(&mut self, trash_dir: &RelPath, names: &[String]) -> bool {
+        let number = |name: &str| name.strip_prefix(ID_PREFIX)?.parse::<u64>().ok();
+        let highest = names.iter().filter_map(|n| number(n)).max().unwrap_or(0);
+        self.next = self.next.max(highest);
+        let mut changed = false;
+        for name in names {
+            let path = trash_dir.join(name);
+            if self.by_path.contains_key(&path) {
+                continue;
+            }
+            let id = if number(name).is_some() && !self.entries.contains_key(name) {
+                name.clone()
+            } else {
+                self.next += 1;
+                format!("{ID_PREFIX}{}", self.next)
+            };
+            let old_name = format!("recovered-{id}");
+            let mut record = Record::at(path.clone());
+            record.trash = Some(TrashInfo {
+                from: RelPath::root().join(&old_name),
+                name: old_name,
+            });
+            self.entries.insert(id.clone(), record);
+            self.by_path.insert(path, id);
+            changed = true;
+        }
+        changed
     }
 
     /// The TOML text.

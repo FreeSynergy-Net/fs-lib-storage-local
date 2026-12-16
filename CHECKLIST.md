@@ -12,3 +12,7 @@
 - [ ] Release metadata (metainfo) and the dev patch (git rev of fs-kernel-interfaces next/0.7.0) out before the tag.
 - [ ] CI callers (`check.yml`, `windows.yml`) pin fs-tool-release e531a4a1 like fs-lib-document; raise the pin to the tool head once `scripts/pin-refs.sh --dir . <sha>` passes the pin chain, and add `release.yml` (and `semver.yml`) before the first tag.
 - [ ] Outside changes not seen yet: edited files (note `Updated`, deduped against own writes by size, mtime or hash), an outside rename (today remove + create, new id), children of an outside-deleted folder (note them too), event storms (debounce, e.g. notify-debouncer-full).
+- [ ] `Delete::Purge` itself refuses an entry that is not in the trash, so check and delete are one step.
+- [ ] Between the free-name check and the rename another program can create the target: use a no-replace rename where the system has one.
+- [ ] `list` builds every entry before paging and reads files for their checksum under the lock; `roots` walks the whole tree. Compute checksums on demand and the usage apart.
+- [ ] Keep name and old place beside the trashed file (freedesktop `.trashinfo`), so a lost index costs no names.

@@ -25,6 +25,21 @@ const INDEX_FILE: &str = "index.toml";
 const TRASH_DIR: &str = "trash";
 const STAGE_DIR: &str = "stage";
 
+/// The index on disk. Only a missing file is a fresh start.
+fn read_index(disk: &Disk, file: &RelPath) -> Result<Index> {
+    let refused = |why: String| {
+        Error::BackendFailed(format!(
+            "storage.index-unreadable: {} is left as it is: {why}",
+            file.as_str()
+        ))
+    };
+    match disk.read_small(file) {
+        Ok(text) => Index::parse(&text).map_err(refused),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Index::default()),
+        Err(e) => Err(refused(e.to_string())),
+    }
+}
+
 /// What changes under the lock.
 #[derive(Default)]
 pub struct State {
@@ -60,7 +75,8 @@ impl LocalFolder {
     /// Open the root (it is created when missing) and read the id index.
     ///
     /// # Errors
-    /// `InvalidName` for a hidden folder name that is not one plain name; `BackendFailed` when the disk says no.
+    /// `InvalidName` for a hidden folder name that is not one plain name; `BackendFailed` when the disk says no, or
+    /// when an id index exists but cannot be read or does not parse (the file is left as it is).
     pub fn open(cfg: LocalConfig) -> Result<Self> {
         if cfg.hidden_dir.is_empty()
             || cfg.hidden_dir.contains(['/', '\\'])
@@ -78,12 +94,15 @@ impl LocalFolder {
         for d in [&trash_dir, &stage_dir] {
             disk.mkdir_all(d).map_err(|e| error::backend(&e))?;
         }
-        let index_file = hidden.join(INDEX_FILE);
-        let index = disk
-            .read_small(&index_file)
-            .map(|t| Index::parse(&t))
-            .unwrap_or_default();
-        Ok(Self {
+        let mut index = read_index(&disk, &hidden.join(INDEX_FILE))?;
+        let trashed: Vec<String> = disk
+            .children(&trash_dir)
+            .map_err(|e| error::backend(&e))?
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        let adopted = index.adopt_trash(&trash_dir, &trashed);
+        let folder = Self {
             cfg,
             disk,
             hidden,
@@ -94,7 +113,11 @@ impl LocalFolder {
                 index,
                 ..State::default()
             }),
-        })
+        };
+        if adopted {
+            folder.persist(&folder.lock())?;
+        }
+        Ok(folder)
     }
 
     pub(crate) fn lock(&self) -> crate::watch::Locked<'_> {
@@ -136,6 +159,12 @@ impl LocalFolder {
         to: &RelPath,
         tweak: impl FnOnce(&mut Index),
     ) -> Result<()> {
+        // Nothing is ever replaced: a rename onto an existing file would destroy it.
+        if self.disk.exists(to) {
+            return Err(Error::NameConflict {
+                name: to.name().to_owned(),
+            });
+        }
         self.disk.rename(from, to).map_err(|e| error::backend(&e))?;
         let before = st.index.clone();
         st.index.rebase(from, to);

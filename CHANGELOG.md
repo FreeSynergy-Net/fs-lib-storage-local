@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Data loss fixed: with a missing, broken or unreadable `index.toml` the folder opened with an empty index, ids started again at `e1` and moving a file to the trash could overwrite an earlier trashed file. Written with AI help (Claude Sonnet 5.5).
+- Changed (behaviour): `open` refuses an index that exists but cannot be read or does not parse, and leaves the file as it is. Files in the trash that the index does not know are entries again (`recovered-<id>`), ids start above theirs, and no move ever replaces an existing file.
+- Auf Deutsch: Ein kaputter oder verlorener Index kann keine Datei im Papierkorb mehr kosten; ein unlesbarer Index wird gemeldet statt überschrieben.
+
 ## 0.1.0
 
 - First version, a working version: only lightly tested, may change.
