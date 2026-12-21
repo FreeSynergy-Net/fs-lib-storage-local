@@ -16,3 +16,22 @@
 - [ ] Between the free-name check and the rename another program can create the target: use a no-replace rename where the system has one.
 - [ ] `list` builds every entry before paging and reads files for their checksum under the lock; `roots` walks the whole tree. Compute checksums on demand and the usage apart.
 - [ ] Keep name and old place beside the trashed file (freedesktop `.trashinfo`), so a lost index costs no names.
+- [ ] 21.12. Change log grows without bound · The change log is kept forever while the provider runs; persist it or give it a bound
+- [ ] 21.12. Check Turso progress every two to four weeks · Recurring check of the Turso database progress (Postgres interface, login and TLS, geo, file format); no real Postgres (too big)
+- [ ] 21.12. Conformance kit with group root and several persons · Run the conformance kit with a group root and several persons once the contract models a single-person folder; 197 of 211 rules are named skips today
+- [ ] 21.12. Copy a link as a link · Copy a link as a link when the contract says how its target is named
+- [ ] 21.12. Disk work off the async executor · Run big copies and hashes on a blocking thread so the async executor is not held
+- [ ] 21.12. File listing reads every file for a checksum before paging; a folder of photos stalls the service · Checksums on demand; usage kept apart
+- [ ] 21.12. Files program watch-outside start · the files module must start the outside-change watcher; card not yet written
+- [ ] 21.12. Keep name and old place beside a trashed file (like the desktop trash info file) · So a lost index costs nothing
+- [ ] 21.12. Media type by file content · Add content-based media type detection as a second guess after the extension
+- [ ] 21.12. No CI callers for the storage library
+- [ ] 21.12. Purge refuses entries not in trash · The purge command refuses an entry that is not in the trash, so the check and the delete should be one step
+- [ ] 21.12. Race between name check and rename can replace a file created by another program · Use a rename that never replaces, where the system has one
+- [ ] 21.12. README says "Not released" · Out of date against the v0.2.0 tag
+- [ ] 21.12. Release metadata and dev patch before the tag · Release metadata and the development patch on the interfaces branch next/0.7.0 must go before the tag
+- [ ] 21.12. Renames done outside keep their identity · Detect renames done outside the provider by file identity, so ids survive them
+- [ ] 21.12. Storage library release 0.2.0 · served; the watch and notify parts and the wording of the changelog plus the trash-info card are open (started)
+- [ ] 21.12. Store the caller's media type on write · Keep the media type the caller gives on a write
+- [ ] 21.12. Turso cannot re-key · Turso 0.8.3 cannot change the key, so the forgetting run writes a new file with a new key and destroys the old one; prepare an upstream request (user sends it) and check the retention crate (origin, license, extensibility) before building our own
+- [ ] 21.12. Windows CI job · Add a Windows CI job; the code uses no unix-only paths, only a symlink test is unix-only
