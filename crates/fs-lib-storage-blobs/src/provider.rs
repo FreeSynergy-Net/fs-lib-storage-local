@@ -12,7 +12,7 @@ use fs_kernel_storage::{
     Blob, BlobOpts, ByteCount, ByteSource, Ctl, Entry, EntryId, Error, FileRef, PageReq, PersonRef,
     Result, Root, StorageCaps, StorageFacts, StorageProvider,
 };
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 
 use crate::layout::{BLOBS, Digest, OWNER, STAGING};
 use crate::{read, store};
@@ -85,7 +85,7 @@ impl StorageProvider for LocalBlobs {
     async fn roots(&self) -> Result<Vec<Root>> {
         not_possible("storage.roots")
     }
-    async fn list(&self, _at: &EntryId, _page: PageReq) -> Result<fs_types::Page<Entry>> {
+    async fn list(&self, _at: &EntryId, _page: PageReq) -> Result<fs_kernel_types::Page<Entry>> {
         not_possible("storage.list")
     }
     async fn stat(&self, _id: &EntryId) -> Result<Entry> {

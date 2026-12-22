@@ -8,7 +8,7 @@ use crate::record::Record;
 use crate::relpath::RelPath;
 use crate::store::{LocalFolder, MINE_ID, State, TRASH_ID};
 use fs_kernel_storage::{Entry, EntryId, GeneratorName, Kind, Root, RootKind};
-use fs_types::{MediaType, Utc};
+use fs_kernel_types::{MediaType, Utc};
 
 /// Media type of a file nobody can name.
 const UNKNOWN_MEDIA: &str = "application/octet-stream";

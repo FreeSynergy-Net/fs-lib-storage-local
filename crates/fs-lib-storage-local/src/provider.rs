@@ -10,7 +10,7 @@ use fs_kernel_storage::{
     Listener, OnConflict, PageReq, Result, Root, StorageCaps, StorageProvider, Subscription, Token,
     WriteOpts,
 };
-use fs_types::Page;
+use fs_kernel_types::Page;
 
 #[async_trait]
 impl StorageProvider for LocalFolder {

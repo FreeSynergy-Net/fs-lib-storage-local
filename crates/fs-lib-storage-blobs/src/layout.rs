@@ -3,7 +3,7 @@
 //! Pattern: Value object (a digest parsed once at the edge; no path is ever joined from caller input, only from 64 hex digits).
 
 use fs_kernel_storage::{EntryId, Error, FileRef, MediaType, Result};
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 /// The digest of a blob: 32 bytes, written as 64 lower-case hex digits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
