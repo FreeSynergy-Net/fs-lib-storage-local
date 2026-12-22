@@ -104,3 +104,16 @@ async fn a_jpeg_cut_inside_a_marker_is_a_jpeg_without_a_size() {
     );
     assert!(facts.image().is_none());
 }
+
+#[tokio::test]
+async fn a_jpeg_with_fill_bytes_or_a_marker_without_a_length_is_a_jpeg_without_a_size() {
+    for head in [
+        vec![0xFF, 0xD8, 0xFF, 0xFF, 0xFF, 0xFF],
+        vec![0xFF, 0xD8, 0xFF, 0xE0],
+        vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x00, 0x00],
+    ] {
+        let facts = facts_of(head, None).await;
+        assert_eq!(facts.media_type().as_str(), "image/jpeg");
+        assert!(facts.image().is_none());
+    }
+}
