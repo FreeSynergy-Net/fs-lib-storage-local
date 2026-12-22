@@ -4,8 +4,13 @@
 //! words, everything path-shaped is `Unsupported`). One root serves ONE owner (the contract: a root that serves several persons answers
 //! `Unsupported` to the by-reference words), so the owner scope of Advisor1's M-a is the root itself.
 //!
-//! STATE: red kit first (23.12.2026). The provider is a stub that answers `Unsupported`; `tests/blob_rows.rs` holds the rows it must pass.
+//! Write: stage, hash while streaming, count against the limits, fsync, rename atomically. Read: the blob is verified against its digest at
+//! open, then read by range. Cards: sniff the media type from the bytes (today `application/octet-stream`), verify lazily for large blobs,
+//! `BlobLifecycle` (delete, refcount) when the trait has a head, stalled-read timeout needs the async clock of the host.
 
+mod layout;
 mod provider;
+mod read;
+mod store;
 
-pub use provider::{BlobLimits, LocalBlobs};
+pub use provider::{BlobLimits, CEILING, LocalBlobs};

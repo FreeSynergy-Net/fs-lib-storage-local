@@ -108,10 +108,13 @@ async fn the_same_bytes_twice_are_one_file_and_the_same_answer() {
 }
 
 #[tokio::test]
-async fn two_owners_with_equal_bytes_get_two_blobs_and_never_see_each_other() {
+async fn two_owners_with_equal_bytes_get_two_blobs_in_two_roots_and_never_see_each_other() {
     let dir = tempfile::tempdir().unwrap();
     let s = sample();
-    let (anna, ben) = (store(dir.path(), s.anna), store(dir.path(), s.ben));
+    let (anna, ben) = (
+        store(&dir.path().join("anna"), s.anna),
+        store(&dir.path().join("ben"), s.ben),
+    );
     let a = put(&anna, b"equal bytes").await.unwrap();
     assert!(
         matches!(ben.stat_by_ref(a.file_ref()).await, Err(Error::NotFound(_))),
@@ -122,10 +125,26 @@ async fn two_owners_with_equal_bytes_get_two_blobs_and_never_see_each_other() {
         Err(Error::NotFound(_))
     ));
     put(&ben, b"equal bytes").await.unwrap();
+    assert_eq!(files_below(&dir.path().join("anna").join("blobs")), 1);
     assert_eq!(
-        files_below(&dir.path().join("blobs")),
-        2,
+        files_below(&dir.path().join("ben").join("blobs")),
+        1,
         "no dedupe across owners"
+    );
+}
+
+#[tokio::test]
+async fn a_root_of_one_owner_is_refused_to_another() {
+    let dir = tempfile::tempdir().unwrap();
+    let s = sample();
+    let _anna = store(dir.path(), s.anna.clone());
+    assert!(
+        LocalBlobs::open(dir.path(), s.ben, BlobLimits { max_bytes: MAX }).is_err(),
+        "one root, one owner (the contract: a multi-person root is Unsupported)"
+    );
+    assert!(
+        LocalBlobs::open(dir.path(), s.anna, BlobLimits { max_bytes: MAX }).is_ok(),
+        "the owner opens it again"
     );
 }
 
