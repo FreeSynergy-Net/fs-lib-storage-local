@@ -16,7 +16,14 @@ use sha2::{Digest, Sha256};
 const MAX: u64 = 1024;
 
 fn store(root: &Path, owner: PersonRef) -> LocalBlobs {
-    LocalBlobs::open(root, owner, BlobLimits { max_bytes: MAX }).expect("the store opens")
+    LocalBlobs::open(
+        root,
+        owner,
+        BlobLimits {
+            max_bytes: ByteCount::new(MAX),
+        },
+    )
+    .expect("the store opens")
 }
 
 fn opts() -> BlobOpts {
@@ -139,11 +146,25 @@ async fn a_root_of_one_owner_is_refused_to_another() {
     let s = sample();
     let _anna = store(dir.path(), s.anna.clone());
     assert!(
-        LocalBlobs::open(dir.path(), s.ben, BlobLimits { max_bytes: MAX }).is_err(),
+        LocalBlobs::open(
+            dir.path(),
+            s.ben,
+            BlobLimits {
+                max_bytes: ByteCount::new(MAX)
+            }
+        )
+        .is_err(),
         "one root, one owner (the contract: a multi-person root is Unsupported)"
     );
     assert!(
-        LocalBlobs::open(dir.path(), s.anna, BlobLimits { max_bytes: MAX }).is_ok(),
+        LocalBlobs::open(
+            dir.path(),
+            s.anna,
+            BlobLimits {
+                max_bytes: ByteCount::new(MAX)
+            }
+        )
+        .is_ok(),
         "the owner opens it again"
     );
 }
@@ -258,4 +279,19 @@ async fn the_path_words_are_unsupported() {
         matches!(b.roots().await, Err(Error::Unsupported { .. })),
         "a blob store has no tree"
     );
+}
+
+#[tokio::test]
+async fn storing_equal_bytes_again_repairs_a_damaged_file_instead_of_keeping_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let b = store(dir.path(), sample().anna);
+    let facts = put(&b, b"good bytes").await.unwrap();
+    let path = find_blob(&dir.path().join("blobs")).expect("one blob file");
+    std::fs::write(&path, b"damaged").unwrap();
+    put(&b, b"good bytes").await.unwrap();
+    let blob = b
+        .open_by_ref(facts.file_ref(), &Ctl::none())
+        .await
+        .expect("the damaged file was replaced");
+    assert_eq!(blob.read(0, 10).await.unwrap(), b"good bytes");
 }

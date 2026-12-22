@@ -39,6 +39,25 @@ pub(crate) fn facts_of(dir: &Dir, owner: &PersonRef, digest: Digest) -> Result<S
     Ok(image.map_or(facts.clone(), |i| facts.with_image(i)))
 }
 
+/// Whether the file under this digest really has these bytes (a full read; the dedupe step trusts nothing on disk).
+pub(crate) fn holds(dir: &Dir, digest: Digest) -> bool {
+    dir.open(digest.path())
+        .is_ok_and(|mut f| hash_of(&mut f).is_ok_and(|(d, _)| d == digest))
+}
+
+fn hash_of(file: &mut File) -> std::io::Result<(Digest, u64)> {
+    let mut hasher = Sha256::new();
+    let (mut size, mut buf) = (0_u64, vec![0_u8; 64 * 1024]);
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            return Ok((Digest::of(hasher.finalize().into()), size));
+        }
+        size += n as u64;
+        hasher.update(&buf[..n]);
+    }
+}
+
 pub(crate) struct Opened {
     entry: Entry,
     file: Mutex<File>,
@@ -46,18 +65,8 @@ pub(crate) struct Opened {
 
 pub(crate) fn open(dir: &Dir, owner: &PersonRef, digest: Digest) -> Result<Opened> {
     let mut file = dir.open(digest.path()).map_err(|_| digest.not_found())?;
-    let mut hasher = Sha256::new();
-    let mut size = 0_u64;
-    let mut buf = vec![0_u8; 64 * 1024];
-    loop {
-        let n = file.read(&mut buf).map_err(|e| io(&e))?;
-        if n == 0 {
-            break;
-        }
-        size += n as u64;
-        hasher.update(&buf[..n]);
-    }
-    if Digest::of(hasher.finalize().into()) != digest {
+    let (got, size) = hash_of(&mut file).map_err(|e| io(&e))?;
+    if got != digest {
         return Err(Error::BackendFailed(
             "the stored bytes differ from their reference".to_owned(),
         ));

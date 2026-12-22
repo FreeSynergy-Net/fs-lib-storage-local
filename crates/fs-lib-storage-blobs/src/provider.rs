@@ -9,8 +9,8 @@ use cap_std::ambient_authority;
 use cap_std::fs::Dir;
 use fs_kernel_storage::provider::not_possible;
 use fs_kernel_storage::{
-    Blob, BlobOpts, ByteSource, Ctl, Entry, EntryId, Error, FileRef, PageReq, PersonRef, Result,
-    Root, StorageCaps, StorageFacts, StorageProvider,
+    Blob, BlobOpts, ByteCount, ByteSource, Ctl, Entry, EntryId, Error, FileRef, PageReq, PersonRef,
+    Result, Root, StorageCaps, StorageFacts, StorageProvider,
 };
 use fs_types::BasicValue as _;
 
@@ -22,7 +22,7 @@ use crate::{read, store};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BlobLimits {
     /// The most bytes one blob may have.
-    pub max_bytes: u64,
+    pub max_bytes: ByteCount,
 }
 
 /// The ceiling no limit may pass (a floor of safety: stricter yes, weaker never).
@@ -54,7 +54,7 @@ impl LocalBlobs {
         Ok(Self {
             dir,
             owner,
-            max_bytes: limits.max_bytes.min(CEILING),
+            max_bytes: limits.max_bytes.get().min(CEILING),
         })
     }
 }

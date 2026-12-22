@@ -45,14 +45,18 @@ fn jpeg(head: &[u8]) -> Option<(&'static str, Option<ImageSize>)> {
     if !head.starts_with(&[0xFF, 0xD8, 0xFF]) {
         return None;
     }
+    // A JPEG whose head ends inside a marker is still a JPEG, only without a size (never a wrong one, never "unknown bytes").
+    Some(("image/jpeg", jpeg_size(head)))
+}
+
+fn jpeg_size(head: &[u8]) -> Option<ImageSize> {
     let mut at = 2;
     while let (Some(0xFF), Some(&marker)) = (head.get(at), head.get(at + 1)) {
         let len = usize::try_from(be16(head.get(at + 2..)?)?).ok()?;
         if (0xC0..=0xCF).contains(&marker) && ![0xC4, 0xC8, 0xCC].contains(&marker) {
-            let size = ImageSize::new(be16(head.get(at + 7..)?)?, be16(head.get(at + 5..)?)?);
-            return Some(("image/jpeg", size));
+            return ImageSize::new(be16(head.get(at + 7..)?)?, be16(head.get(at + 5..)?)?);
         }
         at += 2 + len;
     }
-    Some(("image/jpeg", None))
+    None
 }

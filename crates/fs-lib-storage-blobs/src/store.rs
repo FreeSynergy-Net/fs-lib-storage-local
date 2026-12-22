@@ -93,12 +93,22 @@ async fn stage(
 
 fn publish(dir: &Dir, staged: &str, digest: Digest) -> Result<()> {
     let hex = digest.hex();
-    dir.create_dir_all(format!("{}/{}", crate::layout::BLOBS, &hex[..2]))
-        .map_err(|e| io(&e))?;
+    let parent = format!("{}/{}", crate::layout::BLOBS, &hex[..2]);
+    dir.create_dir_all(&parent).map_err(|e| io(&e))?;
     let target = digest.path();
     if dir.exists(&target) {
-        // the same bytes of the same owner: keep the first, drop the staged copy
-        return dir.remove_file(staged).map_err(|e| io(&e));
+        if crate::read::holds(dir, digest) {
+            // the same bytes of the same owner: keep the first, drop the staged copy
+            return dir.remove_file(staged).map_err(|e| io(&e));
+        }
+        // a damaged file under this name never stays: the verified staged copy replaces it (remove first: a Windows rename refuses to
+        // replace)
+        dir.remove_file(&target).map_err(|e| io(&e))?;
     }
-    dir.rename(staged, dir, &target).map_err(|e| io(&e))
+    dir.rename(staged, dir, &target).map_err(|e| io(&e))?;
+    // make the rename durable: sync the folder (best effort: a platform that cannot open a folder skips it)
+    if let Ok(folder) = dir.open(&parent) {
+        let _ = folder.sync_all();
+    }
+    Ok(())
 }

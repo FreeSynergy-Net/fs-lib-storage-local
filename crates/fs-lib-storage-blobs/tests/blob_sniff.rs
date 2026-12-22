@@ -27,7 +27,14 @@ fn jpeg(width: u16, height: u16) -> Vec<u8> {
 
 async fn facts_of(bytes: Vec<u8>, claimed: Option<&str>) -> fs_kernel_storage::StorageFacts {
     let dir = tempfile::tempdir().unwrap();
-    let b = LocalBlobs::open(dir.path(), sample().anna, BlobLimits { max_bytes: 4096 }).unwrap();
+    let b = LocalBlobs::open(
+        dir.path(),
+        sample().anna,
+        BlobLimits {
+            max_bytes: ByteCount::new(4096),
+        },
+    )
+    .unwrap();
     let mut opts = BlobOpts::new(
         ByteCount::new(4096),
         Duration::from_secs(5),
@@ -84,5 +91,16 @@ async fn a_cut_header_is_a_picture_without_a_size_never_a_wrong_one() {
     cut.truncate(14);
     let facts = facts_of(cut, None).await;
     assert_eq!(facts.media_type().as_str(), "image/png");
+    assert!(facts.image().is_none());
+}
+
+#[tokio::test]
+async fn a_jpeg_cut_inside_a_marker_is_a_jpeg_without_a_size() {
+    let facts = facts_of(vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00], None).await;
+    assert_eq!(
+        facts.media_type().as_str(),
+        "image/jpeg",
+        "never labelled as unknown bytes"
+    );
     assert!(facts.image().is_none());
 }
