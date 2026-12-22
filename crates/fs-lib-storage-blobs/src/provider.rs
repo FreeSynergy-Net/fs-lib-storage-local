@@ -95,16 +95,7 @@ impl StorageProvider for LocalBlobs {
         not_possible("storage.open")
     }
     async fn stat_by_ref(&self, file: &FileRef) -> Result<StorageFacts> {
-        let digest = Digest::from_ref(file);
-        let size = read::size_of(&self.dir, digest)?;
-        let file_ref = digest.file_ref()?;
-        let media = file_ref.media_type.clone();
-        Ok(StorageFacts::new(
-            file_ref,
-            fs_kernel_storage::ByteCount::new(size),
-            media,
-            self.owner.clone(),
-        ))
+        read::facts_of(&self.dir, &self.owner, Digest::from_ref(file))
     }
     async fn open_by_ref(&self, file: &FileRef, _ctl: &Ctl) -> Result<Box<dyn Blob>> {
         Ok(Box::new(read::open(

@@ -7,20 +7,36 @@ use std::sync::Mutex;
 
 use async_trait::async_trait;
 use cap_std::fs::{Dir, File};
-use fs_kernel_storage::{Blob, Entry, EntryId, Error, Kind, MAX_READ, PersonRef, Result};
+use fs_kernel_storage::{
+    Blob, ByteCount, Entry, EntryId, Error, Kind, MAX_READ, PersonRef, Result, StorageFacts,
+};
 use sha2::{Digest as _, Sha256};
 
 use crate::layout::Digest;
+use crate::sniff::{HEAD, sniff};
 
 fn io(e: &std::io::Error) -> Error {
     Error::BackendFailed(format!("disk: {}", e.kind()))
 }
 
-/// The size of the blob if it is there; `NotFound` (never `Forbidden`) when it is not.
-pub(crate) fn size_of(dir: &Dir, digest: Digest) -> Result<u64> {
-    dir.metadata(digest.path())
-        .map(|m| m.len())
-        .map_err(|_| digest.not_found())
+/// The facts of the blob if it is there (size, the type and picture size sniffed from its first bytes); `NotFound` (never `Forbidden`)
+/// when it is not.
+pub(crate) fn facts_of(dir: &Dir, owner: &PersonRef, digest: Digest) -> Result<StorageFacts> {
+    let mut file = dir.open(digest.path()).map_err(|_| digest.not_found())?;
+    let size = file.metadata().map_err(|e| io(&e))?.len();
+    let mut head = Vec::new();
+    file.by_ref()
+        .take(HEAD as u64)
+        .read_to_end(&mut head)
+        .map_err(|e| io(&e))?;
+    let (media, image) = sniff(&head);
+    let facts = StorageFacts::new(
+        digest.file_ref(media.clone())?,
+        ByteCount::new(size),
+        media,
+        owner.clone(),
+    );
+    Ok(image.map_or(facts.clone(), |i| facts.with_image(i)))
 }
 
 pub(crate) struct Opened {
@@ -46,7 +62,8 @@ pub(crate) fn open(dir: &Dir, owner: &PersonRef, digest: Digest) -> Result<Opene
             "the stored bytes differ from their reference".to_owned(),
         ));
     }
-    let file_ref = digest.file_ref()?;
+    let facts = facts_of(dir, owner, digest)?;
+    let file_ref = facts.file_ref().clone();
     let entry = Entry {
         id: EntryId(digest.hex()),
         name: digest.hex(),

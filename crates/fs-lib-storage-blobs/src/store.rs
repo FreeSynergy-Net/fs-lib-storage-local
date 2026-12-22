@@ -7,9 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use cap_std::fs::Dir;
-use fs_kernel_storage::{
-    BlobOpts, ByteCount, ByteSource, Ctl, Error, PersonRef, Result, StorageFacts,
-};
+use fs_kernel_storage::{BlobOpts, ByteSource, Ctl, Error, PersonRef, Result, StorageFacts};
 use sha2::{Digest as _, Sha256};
 
 use crate::layout::{Digest, STAGING};
@@ -40,7 +38,7 @@ pub(crate) async fn store(
     );
     let staged = format!("{STAGING}/{name}");
     let made = stage(dir, &staged, max, src, opts, ctl).await;
-    let (digest, size) = match made {
+    let digest = match made {
         Ok(done) => done,
         Err(e) => {
             let _ = dir.remove_file(&staged);
@@ -52,12 +50,7 @@ pub(crate) async fn store(
         let _ = dir.remove_file(&staged);
     }
     publish?;
-    Ok(StorageFacts::new(
-        digest.file_ref()?,
-        ByteCount::new(size),
-        digest.file_ref()?.media_type,
-        owner.clone(),
-    ))
+    crate::read::facts_of(dir, owner, digest)
 }
 
 async fn stage(
@@ -67,7 +60,7 @@ async fn stage(
     src: &mut dyn ByteSource,
     opts: &BlobOpts,
     ctl: &Ctl,
-) -> Result<(Digest, u64)> {
+) -> Result<Digest> {
     let mut file = dir
         .open_with(
             staged,
@@ -95,7 +88,7 @@ async fn stage(
         file.write_all(&chunk).map_err(|e| io(&e))?;
     }
     file.sync_all().map_err(|e| io(&e))?;
-    Ok((Digest::of(hasher.finalize().into()), size))
+    Ok(Digest::of(hasher.finalize().into()))
 }
 
 fn publish(dir: &Dir, staged: &str, digest: Digest) -> Result<()> {

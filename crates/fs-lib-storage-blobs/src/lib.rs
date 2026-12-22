@@ -5,12 +5,13 @@
 //! `Unsupported` to the by-reference words), so the owner scope of Advisor1's M-a is the root itself.
 //!
 //! Write: stage, hash while streaming, count against the limits, fsync, rename atomically. Read: the blob is verified against its digest at
-//! open, then read by range. Cards: sniff the media type from the bytes (today `application/octet-stream`), verify lazily for large blobs,
+//! open, then read by range. The media type and a picture's size are sniffed from the first bytes (`sniff.rs`; the claim is never used). Cards: verify lazily for large blobs,
 //! `BlobLifecycle` (delete, refcount) when the trait has a head, stalled-read timeout needs the async clock of the host.
 
 mod layout;
 mod provider;
 mod read;
+mod sniff;
 mod store;
 
 pub use provider::{BlobLimits, CEILING, LocalBlobs};

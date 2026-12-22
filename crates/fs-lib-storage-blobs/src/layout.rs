@@ -36,12 +36,10 @@ impl Digest {
         Error::NotFound(EntryId(self.hex()))
     }
 
-    /// The reference of the bytes: `urn:sha256:<hex>`, the type the contract has no way to sniff here (see the card in CHECKLIST.md).
-    pub(crate) fn file_ref(self) -> Result<FileRef> {
+    /// The reference of the bytes: `urn:sha256:<hex>` with the type sniffed from them.
+    pub(crate) fn file_ref(self, media_type: MediaType) -> Result<FileRef> {
         let iri = Reference::parse(&format!("urn:sha256:{}", self.hex()))
             .map_err(|_| Error::BackendFailed("a digest gave no reference".to_owned()))?;
-        let media_type = MediaType::new("application/octet-stream")
-            .ok_or_else(|| Error::BackendFailed("no default media type".to_owned()))?;
         Ok(FileRef {
             iri,
             sha256: self.0,
