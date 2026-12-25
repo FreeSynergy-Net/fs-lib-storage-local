@@ -1,5 +1,7 @@
 # fs-lib-storage-local
 
+**Moved.** The crate `fs-lib-storage-local` now lives in the module repo [fs-module-files](https://github.com/FreeSynergy-Net/fs-module-files) (`crates/fs-lib-storage-local`, from its version 0.3.0), together with its design note and its open cards. The second crate of this repo, `fs-lib-storage-blobs`, follows into the same module (by-ref head). This repo is kept only until it is deleted; nothing new lands here.
+
 The local-folder provider of the FreeSynergy storage contract (`StorageProvider` of `fs-kernel-storage`): the real files of
 one folder, under their real names. The files module sits on it.
 

@@ -1,38 +1,3 @@
 # Checklist of fs-lib-storage-local
 
-- [ ] 23.12. Blob store `fs-lib-storage-blobs` (crate of this workspace; one root = one owner, `<root>/blobs/<aa>/<sha256>`, staging empty after every call): done locally, 15 kit rows green, two mutants killed (skip the digest check at open; leave the staging file on failure). Open: (1) `BlobLifecycle` (delete, refcount) rows and code when C6 sends the trait head; (2) DONE 23.12.: the media type is sniffed from the bytes (png, jpeg, glb, else octet-stream; the claim is never used) and a picture's size is read from its header; more formats (webp, gif, gltf json) are later sniffers; (3) K6 (Advisor4): the disk work is blocking inside async fns (`spawn_blocking` or the host's blocking pool) and a full hash runs at every open: verify lazily; (3b) K3: `open()` wipes ALL of staging, which kills a second process's running write: lock the root or wipe only old files; K5: Windows race when two writers rename equal bytes (the loser must treat "exists" as success after verifying); K1, K2, K4 done 23.12. (dedupe verifies and repairs a damaged file; the folder is fsynced after the rename; `BlobLimits.max_bytes` is a `ByteCount`); (3c) verify the digest lazily for big blobs instead of a full read at every open (cache by size + mtime); (4) the stalled-read timeout `per_read` needs the async clock of the host (today only `total` is checked between chunks); (5) a reconcile sweep for orphaned blobs asks the host which refs are alive (never a timer that deletes); (6) the crate needs fs-kernel-storage 0.8.x in the index (fs-crates PR 93); no commit of the lock before that.
-- [ ] Run the conformance kit with a group root and several persons once the contract can model a single-person folder (today 197 of 211 rules are named skips).
-- [x] `watch` with the `notify` crate (8.2.2) for changes made OUTSIDE the provider (created, gone) 15.12.2026; a changed file's content is not told yet (own writes also fire events; needs a checksum compare) and the watch needs a caller: the files module must start `watch_outside` (card there).
-- [ ] Do the disk work off the async executor (`spawn_blocking`) for big copies and hashes.
-- [ ] Persist the change log or give it a bound (it grows while the provider runs).
-- [ ] Detect renames done outside (id by file identity) so ids survive them.
-- [ ] Media type by file content (`infer`) as a second guess after the extension.
-- [ ] Store the caller's `media_type` of a write.
-- [ ] Copy a link as a link when the contract says how to name its target.
-- [ ] Windows CI job (the code uses no unix-only paths; only a symlink test is unix-only).
-- [ ] Release metadata (metainfo) and the dev patch (git rev of fs-kernel-interfaces next/0.7.0) out before the tag.
-- [ ] CI callers (`check.yml`, `windows.yml`) pin fs-tool-release e531a4a1 like fs-lib-document; raise the pin to the tool head once `scripts/pin-refs.sh --dir . <sha>` passes the pin chain, and add `release.yml` (and `semver.yml`) before the first tag.
-- [ ] Outside changes not seen yet: edited files (note `Updated`, deduped against own writes by size, mtime or hash), an outside rename (today remove + create, new id), children of an outside-deleted folder (note them too), event storms (debounce, e.g. notify-debouncer-full).
-- [ ] `Delete::Purge` itself refuses an entry that is not in the trash, so check and delete are one step.
-- [ ] Between the free-name check and the rename another program can create the target: use a no-replace rename where the system has one.
-- [ ] `list` builds every entry before paging and reads files for their checksum under the lock; `roots` walks the whole tree. Compute checksums on demand and the usage apart.
-- [ ] Keep name and old place beside the trashed file (freedesktop `.trashinfo`), so a lost index costs no names.
-- [ ] 21.12. Change log grows without bound · The change log is kept forever while the provider runs; persist it or give it a bound
-- [ ] 21.12. Check Turso progress every two to four weeks · Recurring check of the Turso database progress (Postgres interface, login and TLS, geo, file format); no real Postgres (too big)
-- [ ] 21.12. Conformance kit with group root and several persons · Run the conformance kit with a group root and several persons once the contract models a single-person folder; 197 of 211 rules are named skips today
-- [ ] 21.12. Copy a link as a link · Copy a link as a link when the contract says how its target is named
-- [ ] 21.12. Disk work off the async executor · Run big copies and hashes on a blocking thread so the async executor is not held
-- [ ] 21.12. File listing reads every file for a checksum before paging; a folder of photos stalls the service · Checksums on demand; usage kept apart
-- [ ] 21.12. Files program watch-outside start · the files module must start the outside-change watcher; card not yet written
-- [ ] 21.12. Keep name and old place beside a trashed file (like the desktop trash info file) · So a lost index costs nothing
-- [ ] 21.12. Media type by file content · Add content-based media type detection as a second guess after the extension
-- [ ] 21.12. No CI callers for the storage library
-- [ ] 21.12. Purge refuses entries not in trash · The purge command refuses an entry that is not in the trash, so the check and the delete should be one step
-- [ ] 21.12. Race between name check and rename can replace a file created by another program · Use a rename that never replaces, where the system has one
-- [ ] 21.12. README says "Not released" · Out of date against the v0.2.0 tag
-- [ ] 21.12. Release metadata and dev patch before the tag · Release metadata and the development patch on the interfaces branch next/0.7.0 must go before the tag
-- [ ] 21.12. Renames done outside keep their identity · Detect renames done outside the provider by file identity, so ids survive them
-- [ ] 21.12. Storage library release 0.2.0 · served; the watch and notify parts and the wording of the changelog plus the trash-info card are open (started)
-- [ ] 21.12. Store the caller's media type on write · Keep the media type the caller gives on a write
-- [ ] 21.12. Turso cannot re-key · Turso 0.8.3 cannot change the key, so the forgetting run writes a new file with a new key and destroys the old one; prepare an upstream request (user sends it) and check the retention crate (origin, license, extensibility) before building our own
-- [ ] 21.12. Windows CI job · Add a Windows CI job; the code uses no unix-only paths, only a symlink test is unix-only
+All open cards of this repo moved into the CHECKLIST.md of `fs-module-files` (section "Folded crate"), 25.12.2026. The blob store `fs-lib-storage-blobs` keeps its cards there too. Nothing is open here.
